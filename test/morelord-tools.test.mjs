@@ -48,10 +48,10 @@ describe("Morelord Tools registration", { concurrency: false }, () => {
     assert.equal(DOWNTIME_SCENE_TOOL.onClick, openDowntimeSceneTool);
   });
 
-  test("requires Morelord Core 0.9.4", () => {
+  test("requires Morelord Core 0.9.7", () => {
     const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
     const core = manifest.relationships.requires.find(entry => entry.id === "morelord-core");
-    assert.equal(core.compatibility.minimum, "0.9.4");
+    assert.equal(core.compatibility.minimum, "0.9.7");
   });
 
   test("registers with Core tools when the registry exists", () => {

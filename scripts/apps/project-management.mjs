@@ -1,3 +1,4 @@
+import { confirm } from "../../../morelord-core/scripts/ui/confirm-dialog.js";
 export async function projectManagementContext(project, services) {
   if (!project) return {};
   const owner = await fromUuid(project.owner.uuid);
@@ -21,10 +22,9 @@ async function manageProject(event, target, action) {
   const deleting = action === "deleteProject";
   const label = deleting ? "Delete" : "Cancel";
   try {
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: `${label} Project` },
-      content: `<p>${deleting ? "Permanently delete this Project and its history? Projects with recorded progress must be cancelled first. Session allocation records remain." : "Cancel this Project and stop its progress? Its history will remain available under Show Completed."} Spent time and gold are not refunded.</p>`,
-      modal: true
+    const confirmed = await confirm({
+      title: `${label} Project`, danger: true,
+      content: `<p>${deleting ? "Permanently delete this Project and its history? Projects with recorded progress must be cancelled first. Session allocation records remain." : "Cancel this Project and stop its progress? Its history will remain available under Show Completed."} Spent time and gold are not refunded.</p>`
     });
     if (!confirmed) return;
     await this.constructor.services.allocationAuthority[action](projectId);

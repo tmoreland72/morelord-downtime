@@ -1,3 +1,4 @@
+import { confirm } from "../../../morelord-core/scripts/ui/confirm-dialog.js";
 import { listCharacterActors } from "../../../morelord-core/scripts/ui/actor-participation.js";
 import { sameActor, trainingAudience } from "../activities/training/training-activity.mjs";
 import { projectManagementActions } from "./project-management.mjs";
@@ -312,10 +313,9 @@ export class DowntimeDashboardApp extends LiveDowntimeApplication {
 
   static async advanceDay(event, target) {
     event.preventDefault();
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Advance Downtime Day" },
-      content: "<p>Advance the campaign by one day for every active elapsed-time Project?</p><p>This reduces each applicable Project's remaining days by one and cannot be undone.</p>",
-      modal: true
+    const confirmed = await confirm({
+      title: "Advance Downtime Day", danger: true,
+      content: "<p>Advance the campaign by one day for every active elapsed-time Project?</p><p>This reduces each applicable Project's remaining days by one and cannot be undone.</p>"
     });
     if (!confirmed) return;
     target.disabled = true;
@@ -348,10 +348,9 @@ export class DowntimeDashboardApp extends LiveDowntimeApplication {
       const id = target.closest("[data-session-id]")?.dataset.sessionId;
       let result = await this.constructor.services.sessions.finalize(id);
       if (!result.finalized) {
-        const confirmed = await foundry.applications.api.DialogV2.confirm({
-          window: { title: "Finalize Downtime Session" },
-          content: `<p>This Session still has ${result.warnings.length} unresolved condition${result.warnings.length === 1 ? "" : "s"}, such as unallocated hours or GM decisions. Finalize anyway?</p><p>Persistent Projects will remain intact.</p>`,
-          modal: true
+        const confirmed = await confirm({
+          title: "Finalize Downtime Session", danger: true,
+          content: `<p>This Session still has ${result.warnings.length} unresolved condition${result.warnings.length === 1 ? "" : "s"}, such as unallocated hours or GM decisions. Finalize anyway?</p><p>Persistent Projects will remain intact.</p>`
         });
         if (!confirmed) return;
         result = await this.constructor.services.sessions.finalize(id, { force: true });
@@ -365,10 +364,9 @@ export class DowntimeDashboardApp extends LiveDowntimeApplication {
 
   static async cancelSession(event, target) {
     event.preventDefault();
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Cancel Downtime Session" },
-      content: "<p>Cancel this Session? Its lifecycle record will remain available from Session Details.</p><p>Persistent Projects will not be cancelled.</p>",
-      modal: true
+    const confirmed = await confirm({
+      title: "Cancel Downtime Session", danger: true,
+      content: "<p>Cancel this Session? Its lifecycle record will remain available from Session Details.</p><p>Persistent Projects will not be cancelled.</p>"
     });
     if (!confirmed) return;
     await runSessionAction(this, target, id => this.constructor.services.sessions.cancel(id), "Downtime Session cancelled.");
@@ -378,7 +376,7 @@ export class DowntimeDashboardApp extends LiveDowntimeApplication {
     event.preventDefault();
     if (!requireSessionGm()) return;
     const row = target.closest("[data-session-id]");
-    const confirmed = await foundry.applications.api.DialogV2.confirm({ window: { title: "Delete Downtime Session" }, content: "<p>Delete this Session permanently? Only Pending or cancelled Sessions without allocations can be deleted.</p>", modal: true });
+    const confirmed = await confirm({ title: "Delete Downtime Session", danger: true, content: "<p>Delete this Session permanently? Only Pending or cancelled Sessions without allocations can be deleted.</p>" });
     if (!confirmed) return;
     try {
       await this.constructor.services.sessions.removeUnused(row.dataset.sessionId);

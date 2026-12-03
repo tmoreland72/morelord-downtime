@@ -1,3 +1,5 @@
+import { activateNumberControls } from "../../../morelord-core/scripts/ui/number-control.js";
+import { setDisabled } from "../../../morelord-core/scripts/ui/disabled-reason.js";
 import { projectManagementActions, projectManagementContext } from "./project-management.mjs";
 import { SOURCE_ITEM_RARITIES, sourcingBonus } from "../activities/source-item/source-item-activity.mjs";
 import { getCoreParticipation } from "../integrations/core-api.mjs";
@@ -80,21 +82,10 @@ export class SourceItemProjectApp extends DowntimeApplication {
       const weeks = Number(this.element.querySelector('[name="weeks"]')?.value ?? 1);
       const output = this.element.querySelector("[data-sourcing-bonus]");
       if (output) output.textContent = `+${sourcingBonus({ investmentGp, weeks })}`;
-      for (const button of this.element.querySelectorAll("[data-step-target]")) {
-        const input = this.element.querySelector(`[name="${button.dataset.stepTarget}"]`);
-        const next = Number(input.value) + Number(button.dataset.step);
-        button.disabled = Boolean(context.resolved) || next < Number(input.min) || next > Number(button.dataset.maximum ?? Infinity);
-      }
     };
-    for (const button of this.element.querySelectorAll("[data-step-target]")) button.addEventListener("click", event => {
-      event.preventDefault();
-      const input = this.element.querySelector(`[name="${event.currentTarget.dataset.stepTarget}"]`);
-      const step = Number(event.currentTarget.dataset.step);
-      const minimum = Number(input.min);
-      const maximum = Number(event.currentTarget.dataset.maximum ?? Infinity);
-      input.value = String(Math.min(maximum, Math.max(minimum, Number(input.value) + step)));
-      updateBonus();
-    });
+    activateNumberControls(this.element);
+    this.element.querySelector('[name="investmentGp"]')?.addEventListener("change", updateBonus);
+    this.element.querySelector('[name="weeks"]')?.addEventListener("change", updateBonus);
     this.element.querySelector('[name="investmentGp"]')?.addEventListener("input", updateBonus);
     this.element.querySelector('[name="weeks"]')?.addEventListener("input", updateBonus);
     for (const select of this.element.querySelectorAll("select")) select.addEventListener("change", () => this.updateSaveAvailability());
@@ -106,10 +97,11 @@ export class SourceItemProjectApp extends DowntimeApplication {
     const form = new FormData(this.element);
     const button = this.element.querySelector('[data-action="save"]');
     if (!button) return;
-    button.disabled = !String(form.get("ownerUuid") ?? "")
-      || !String(form.get("targetUuid") ?? "")
-      || !String(form.get("locationId") ?? "")
-      || !["arc", "inv"].includes(String(form.get("checkSkill") ?? ""));
+    const reason = !String(form.get("ownerUuid") ?? "") ? "Choose an Owner"
+      : !String(form.get("targetUuid") ?? "") ? "Choose a Wishlist Item"
+      : !String(form.get("locationId") ?? "") ? "Choose a Location"
+      : !["arc", "inv"].includes(String(form.get("checkSkill") ?? "")) ? "Choose a Sourcing Check" : "";
+    setDisabled(button, reason);
   }
 
   static async save(event, target) {

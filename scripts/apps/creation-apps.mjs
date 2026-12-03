@@ -1,3 +1,4 @@
+import { OptionPickerApp } from "../../../morelord-core/scripts/ui/option-picker-app.js";
 import { ItemPickerApp } from "../../../morelord-core/scripts/ui/item-picker-app.js";
 import { trainingDefault, commissionDefault } from "../domain/project-defaults.mjs";
 import { assertNpcInstructorSpecialty, filterNpcTrainingChoices } from "../domain/instructor-specialty.mjs";
@@ -24,100 +25,10 @@ async function worldActorUuid(uuid) {
 const selectedCharacterUuids = form => getCoreParticipation().selectedCharacterUuids(form);
 const participantRecords = uuids => getCoreParticipation().participantRecords(uuids);
 
-class TrainingSelectionApp extends DowntimeApplication {
-  static DEFAULT_OPTIONS = {
-    id: "morelord-downtime-training-selection",
-    classes: ["ml-window", "ml-downtime-module"],
-    tag: "section",
-    position: { width: 920, height: 680 },
-    window: { title: "Select Training", icon: "fa-solid fa-graduation-cap", resizable: true },
-    actions: {
-      chooseTraining: TrainingSelectionApp.chooseTraining,
-      filterCategory: TrainingSelectionApp.filterCategory,
-      clearTrainingSearch: TrainingSelectionApp.clearTrainingSearch
-    }
-  };
-  static PARTS = { content: { template: "modules/morelord-downtime/templates/training-selection.hbs" } };
-
-  constructor({ choices = [], selectedValue = "", onSelect = null, emptyTitle = null, emptyDetail = null } = {}) {
-    super();
-    this.choices = choices;
-    this.selectedValue = selectedValue;
-    this.onSelect = onSelect;
-    this.category = "all";
-    this.emptyTitle = emptyTitle;
-    this.emptyDetail = emptyDetail;
-  }
-
-  async _prepareContext(options) {
-    const categories = [...new Set(this.choices.map(choice => choice.category))].sort();
-    return {
-      ...await super._prepareContext(options),
-      choices: this.choices.map(choice => ({
-        ...choice,
-        searchText: `${choice.label} ${choice.category}`.toLocaleLowerCase(),
-        selected: choice.value === this.selectedValue
-      })),
-      categories: categories.map(category => ({
-        category,
-        count: this.choices.filter(choice => choice.category === category).length
-      })),
-      resultCount: this.choices.length,
-      emptyTitle: this.emptyTitle ?? "No Matching Training",
-      emptyDetail: this.emptyDetail ?? "Change the search text or category filter."
-    };
-  }
-
-  _onRender(context, options) {
-    super._onRender(context, options);
-    this.element.querySelector("[data-training-search]")?.addEventListener("input", () => this.applyFilters());
-    this.applyFilters();
-  }
-
-  applyFilters() {
-    const query = this.element.querySelector("[data-training-search]")?.value.trim().toLocaleLowerCase() ?? "";
-    let visible = 0;
-    for (const option of this.element.querySelectorAll("[data-training-choice]")) {
-      const matchesCategory = this.category === "all" || option.dataset.category === this.category;
-      const matchesQuery = !query || option.dataset.search.includes(query);
-      option.hidden = !(matchesCategory && matchesQuery);
-      if (!option.hidden) visible += 1;
-    }
-    const count = this.element.querySelector("[data-training-result-count]");
-    if (count) count.textContent = `${visible} training ${visible === 1 ? "option" : "options"}`;
-    const empty = this.element.querySelector("[data-training-empty]");
-    if (empty) empty.hidden = visible !== 0;
-  }
-
-  static filterCategory(event, target) {
-    event.preventDefault();
-    this.category = target.dataset.category;
-    for (const button of this.element.querySelectorAll("[data-action='filterCategory']")) {
-      const active = button.dataset.category === this.category;
-      button.classList.toggle("is-active", active);
-      const icon = button.querySelector("i");
-      icon?.classList.toggle("fa-solid", active);
-      icon?.classList.toggle("fa-square-check", active);
-      icon?.classList.toggle("fa-regular", !active);
-      icon?.classList.toggle("fa-square", !active);
-    }
-    this.applyFilters();
-  }
-
-  static clearTrainingSearch(event) {
-    event.preventDefault();
-    const search = this.element.querySelector("[data-training-search]");
-    if (search) search.value = "";
-    this.applyFilters();
-    search?.focus();
-  }
-
-  static async chooseTraining(event, target) {
-    event.preventDefault();
-    const choice = this.choices.find(item => item.value === target.dataset.value);
-    if (!choice) return;
-    await this.onSelect?.(choice);
-    return this.close();
+export class TrainingSelectionApp extends OptionPickerApp {
+  constructor({ choices = [], selectedValue = "", onSelect = null, emptyTitle, emptyDetail } = {}) {
+    super({ choices, selected: [selectedValue], single: true, title: "Select Training", id: "morelord-downtime-training-selection", icon: "fa-solid fa-graduation-cap", onConfirm: onSelect,
+      emptyTitle: emptyTitle ?? "No Matching Training", emptyDetail: emptyDetail ?? "Change the search text or category filter." });
   }
 }
 
