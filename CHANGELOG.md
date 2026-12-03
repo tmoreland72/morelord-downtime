@@ -1,5 +1,13 @@
 # Morelord Downtime Changelog
 
+## 0.3.3
+
+### Improvements
+
+- Use Core for training selection, numeric controls, and confirmation dialogs.
+- Retain all stored activity settings while removing unused helper functions.
+- Support validated exclusions during release packaging.
+
 ## 0.3.2
 
 ### Improvements
