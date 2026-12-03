@@ -78,15 +78,6 @@ export function gamblingStake(stakeGp, { allowHighStake = false } = {}) {
   return stake;
 }
 
-export function oppositionDc(first, second) {
-  const a = Number(first);
-  const b = Number(second);
-  if (!Number.isInteger(a) || a < 1 || a > 10 || !Number.isInteger(b) || b < 1 || b > 10) {
-    throw new Error("Opposition uses two d10 rolls.");
-  }
-  return 5 + a + b;
-}
-
 export function contactResult(total) {
   const score = Number(total);
   if (score <= 5) return { hostile: 1, allied: 0, summary: "One hostile contact." };

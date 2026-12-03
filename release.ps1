@@ -269,8 +269,18 @@ function Copy-ReleaseContent {
     param(
         [Parameter(Mandatory = $true)][string]$Destination,
         [Parameter(Mandatory = $true)][string[]]$RequiredPaths,
-        [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$OptionalPaths
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$OptionalPaths,
+        [string[]]$ExcludedPaths = @()
     )
+    $StagingRoot = [System.IO.Path]::GetFullPath($Destination).TrimEnd([System.IO.Path]::DirectorySeparatorChar)
+    $ExcludedTargets = @($ExcludedPaths | ForEach-Object {
+        if ([string]::IsNullOrWhiteSpace($_) -or [System.IO.Path]::IsPathRooted($_)) { throw 'Excluded release paths must be relative paths.' }
+        $Target = [System.IO.Path]::GetFullPath((Join-Path $StagingRoot $_))
+        if (-not $Target.StartsWith(($StagingRoot + [System.IO.Path]::DirectorySeparatorChar), [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Excluded release path '$_' escapes staging."
+        }
+        $Target
+    })
     foreach ($RelativePath in $RequiredPaths) {
         if (-not (Test-Path (Join-Path $ProjectRoot $RelativePath))) {
             throw "Required release path '$RelativePath' was not found."
@@ -286,7 +296,12 @@ function Copy-ReleaseContent {
             Copy-Item -Path $Source -Destination $Destination -Recurse -Force
         }
     }
+
+    foreach ($Target in $ExcludedTargets) {
+        if (Test-Path -LiteralPath $Target) { Remove-Item -LiteralPath $Target -Recurse -Force }
+    }
 }
+
 
 function Build-Archive {
     param(
@@ -303,12 +318,19 @@ function Assert-Archive {
         [Parameter(Mandatory = $true)][string]$ExpectedVersion,
         [Parameter(Mandatory = $true)][string]$ExpectedDownloadUrl,
         [Parameter(Mandatory = $true)][string]$ExpectedModuleId,
-        [Parameter(Mandatory = $true)][string[]]$RequiredPaths
+        [Parameter(Mandatory = $true)][string[]]$RequiredPaths,
+        [string[]]$ExcludedPaths = @()
     )
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $Zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
     try {
         $EntryNames = @($Zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+        foreach ($ExcludedPath in $ExcludedPaths) {
+            $ExcludedEntry = $ExcludedPath.Replace('\', '/').TrimEnd('/')
+            if ($EntryNames | Where-Object { $_ -eq $ExcludedEntry -or $_.StartsWith(($ExcludedEntry + '/'), [System.StringComparison]::OrdinalIgnoreCase) }) {
+                throw "Excluded archive entry '$ExcludedEntry' was found."
+            }
+        }
         foreach ($RelativePath in $RequiredPaths) {
             if (Test-Path -LiteralPath (Join-Path $ProjectRoot $RelativePath) -PathType Leaf) {
                 if ($EntryNames -notcontains $RelativePath) { throw "Required archive entry '$RelativePath' is missing from the ZIP root." }
@@ -668,6 +690,7 @@ $ArchiveName = Get-RequiredConfigValue -Config $Config -Name 'archiveName'
 $ProductDocumentationRelativePath = if ($Config.PSObject.Properties.Name -contains 'productDocumentationPath') { [string]$Config.productDocumentationPath } else { '' }
 $RequiredPaths = @($Config.requiredPaths | ForEach-Object { [string]$_ })
 $OptionalPaths = @($Config.optionalPaths | ForEach-Object { [string]$_ })
+$ExcludedPaths = if ($Config.PSObject.Properties.Name -contains 'excludedPaths') { @($Config.excludedPaths | ForEach-Object { [string]$_ }) } else { @() }
 if ($RequiredPaths.Count -eq 0) { throw 'release.config.json requiredPaths must contain at least one path.' }
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
@@ -877,7 +900,7 @@ try {
     $ChangelogWasModified = Update-Changelog -Root $ProjectRoot -ModuleTitle $ChangelogTitle
 
     Write-Step 'Building and validating release archive...'
-    Copy-ReleaseContent -Destination $StagingPath -RequiredPaths $RequiredPaths -OptionalPaths $OptionalPaths
+    Copy-ReleaseContent -Destination $StagingPath -RequiredPaths $RequiredPaths -OptionalPaths $OptionalPaths -ExcludedPaths $ExcludedPaths
     $StagedManifest = Join-Path $StagingPath 'module.json'
     Update-ManifestFile -Path $StagedManifest -ReleaseVersion $Version -DownloadUrl $DownloadUrl -RepositoryUrl $RepositoryUrl -ManifestUrl $ManifestUrl -ExpectedModuleId $ModuleId
     if (-not $DryRun -and -not $ValidateOnly) {
@@ -888,7 +911,7 @@ try {
     }
     $OutputArchive = if ($DryRun -or $ValidateOnly) { $DryRunArchivePath } else { $ArchivePath }
     Build-Archive -SourceDirectory $StagingPath -DestinationArchive $OutputArchive
-    Assert-Archive -Path $OutputArchive -ExpectedVersion $Version -ExpectedDownloadUrl $DownloadUrl -ExpectedModuleId $ModuleId -RequiredPaths $RequiredPaths
+    Assert-Archive -Path $OutputArchive -ExpectedVersion $Version -ExpectedDownloadUrl $DownloadUrl -ExpectedModuleId $ModuleId -RequiredPaths $RequiredPaths -ExcludedPaths $ExcludedPaths
     Write-Host "  Archive verified: $OutputArchive" -ForegroundColor Green
 
     $Payload = New-WebsiteReleasePayload -Metadata $ReleaseMetadata
