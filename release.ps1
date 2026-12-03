@@ -273,11 +273,11 @@ function Copy-ReleaseContent {
         [string[]]$ExcludedPaths = @()
     )
     $StagingRoot = [System.IO.Path]::GetFullPath($Destination).TrimEnd([System.IO.Path]::DirectorySeparatorChar)
-    $ExcludedTargets = @($ExcludedPaths | ForEach-Object {
-        if ([string]::IsNullOrWhiteSpace($_) -or [System.IO.Path]::IsPathRooted($_)) { throw 'Excluded release paths must be relative paths.' }
-        $Target = [System.IO.Path]::GetFullPath((Join-Path $StagingRoot $_))
+    $ExcludedTargets = @(foreach ($PathToExclude in $ExcludedPaths) {
+        if ([string]::IsNullOrWhiteSpace($PathToExclude) -or [System.IO.Path]::IsPathRooted($PathToExclude)) { throw 'Excluded release paths must be relative paths.' }
+        $Target = [System.IO.Path]::GetFullPath((Join-Path $StagingRoot $PathToExclude))
         if (-not $Target.StartsWith(($StagingRoot + [System.IO.Path]::DirectorySeparatorChar), [System.StringComparison]::OrdinalIgnoreCase)) {
-            throw "Excluded release path '$_' escapes staging."
+            throw "Excluded release path '$PathToExclude' escapes staging."
         }
         $Target
     })
