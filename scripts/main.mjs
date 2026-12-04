@@ -1,3 +1,4 @@
+import {createDowntimeHealth} from './integration-health.mjs';
 import { MODULE_ID, STATE_SETTING } from "./constants.mjs";
 import { ActivityRegistry } from "./domain/activity-registry.mjs";
 import { ProjectRepository } from "./persistence/project-repository.mjs";
@@ -417,6 +418,7 @@ Hooks.once("ready", () => {
   telemetry?.observe(MODULE_ID, sessions, { create: "session.create", start: "session.start", finalize: "session.finalize" });
   telemetry?.observe(MODULE_ID, segments, { allocate: "time.allocate" });
   const api = Object.freeze({
+    integrationHealth:createDowntimeHealth({openProject:projectId=>new ProjectDetailApp({projectId}).render({force:true})}),
     open,
     registerActivity: definition => activities.register(definition),
     activities: Object.freeze({

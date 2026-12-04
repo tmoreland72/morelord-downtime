@@ -197,3 +197,7 @@ Projects and Sessions are stored in the world. Back up world data before upgradi
 On a Source Item Project, the minus and plus buttons retain 250-gp investment steps and one-week time steps. Their disabled tooltips explain a reached minimum or maximum. **Begin Search** or **Save Search** explains which required **Owner**, **Wishlist Item**, **Location**, or **Sourcing Check** is missing.
 
 Cancellation, deletion, forced finalization, and **Advance Day** use Core confirmations. Closing a confirmation or choosing **No** leaves the pending action unconfirmed. These confirmations default to **No**.
+
+## Integration Health project review (next update)
+
+Core's **Integration Health** names affected projects. **Open Project** opens the native project detail window for manual review. Missing recorded alternative outcomes and closed-project references appear as informational under **All findings**; duplicate UUID/pack references combine. Unavailable active dependencies require manual review. **Technical details** shows stored paths and identifiers. Projects offer no automatic **Fix It** deletion: restore missing content or review manually, preserving progress, invested resources, and outcomes. Scanning and opening the project do not save changes.
