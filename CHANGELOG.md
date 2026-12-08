@@ -1,5 +1,11 @@
 # Morelord Downtime Changelog
 
+## 0.4.0
+
+- Provide named project review links in Core health; treat recorded outcomes as information and preserve project progress.
+
+- Contribute permitted downtime activity to Core Party Overview.
+
 ## 0.3.3
 
 ### Improvements

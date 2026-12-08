@@ -3,7 +3,7 @@ title: Morelord Downtime Documentation
 description: Manage persistent Projects, downtime Sessions, training, commissions, and item sourcing.
 slug: morelord-downtime
 product: morelord-downtime
-version: 0.3.3
+version: 0.4.0
 foundry: 14
 order: 0
 ---
@@ -198,7 +198,7 @@ On a Source Item Project, the minus and plus buttons retain 250-gp investment st
 
 Cancellation, deletion, forced finalization, and **Advance Day** use Core confirmations. Closing a confirmation or choosing **No** leaves the pending action unconfirmed. These confirmations default to **No**.
 
-## Integration Health project review (next update)
+## Integration Health project review (version 0.4.0)
 
 Core's **Integration Health** names affected projects. **Open Project** opens the native project detail window for manual review. Missing recorded alternative outcomes and closed-project references appear as informational under **All findings**; duplicate UUID/pack references combine. Unavailable active dependencies require manual review. **Technical details** shows stored paths and identifiers. Projects offer no automatic **Fix It** deletion: restore missing content or review manually, preserving progress, invested resources, and outcomes. Scanning and opening the project do not save changes.
 
@@ -207,4 +207,4 @@ Core's **Integration Health** names affected projects. **Open Project** opens th
 
 ## Party Overview
 
-The development build contributes permitted records to Core's **Party Overview**, opened with **Morelord Party Activity** under Token Controls. **Character** and **Module** narrow the view; Open actions return to this module's existing workflows. No separate persistent log is created. See the [Core Party Overview guide](https://morelordgaming.com/docs/morelord-core#party-overview) for procurement, visibility, and history limits. This integration is not yet included in a published release.
+Version 0.4.0 contributes permitted records to Core's **Party Overview**, opened with **Morelord Party Activity** under Token Controls. **Character** and **Module** narrow the view; Open actions return to this module's existing workflows. No separate persistent log is created. See the [Core Party Overview guide](https://morelordgaming.com/docs/morelord-core#party-overview) for procurement, visibility, and history limits. Available in version 0.4.0.
