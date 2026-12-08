@@ -2,6 +2,8 @@
 
 ## 0.4.0
 
+### Improvements
+
 - Provide named project review links in Core health; treat recorded outcomes as information and preserve project progress.
 
 - Contribute permitted downtime activity to Core Party Overview.
