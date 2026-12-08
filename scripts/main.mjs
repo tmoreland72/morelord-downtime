@@ -418,6 +418,12 @@ Hooks.once("ready", () => {
   telemetry?.observe(MODULE_ID, sessions, { create: "session.create", start: "session.start", finalize: "session.finalize" });
   telemetry?.observe(MODULE_ID, segments, { allocate: "time.allocate" });
   const api = Object.freeze({
+    partyOverview: async ({actors}) => {
+      const allowed = new Set(actors.map(actor => actor.uuid));
+      const visible = (await projects.list()).filter(project => allowed.has(project.owner.uuid) || project.participants.some(participant => allowed.has(participant.actorUuid)));
+      const row = project => ({id: project.id, name: project.name, detail: `${project.owner.name ?? 'Character'} · ${project.status.replaceAll('-', ' ')}`, openLabel: 'Open Project', open: () => new ProjectDetailApp({projectId: project.id}).render({force: true})});
+      return {activities: visible.filter(project => !['completed', 'cancelled'].includes(project.status)).map(row), history: visible.filter(project => project.completedAt).map(project => ({...row(project), at: project.completedAt}))};
+    },
     integrationHealth:createDowntimeHealth({openProject:projectId=>new ProjectDetailApp({projectId}).render({force:true})}),
     open,
     registerActivity: definition => activities.register(definition),
