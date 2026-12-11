@@ -10,7 +10,7 @@ test("the New Project help explains every project type from the activity rules",
   const ids = projectTypeEntries().map(entry => entry.id);
   assert.deepEqual(ids, [
     "crafting", "training", "source-item", "religious-service", "carousing", "crime",
-    "gambling", "pit-fighting", "relaxation", "lore-research", "commission", "research-drakkenheim-recipes"
+    "gambling", "pit-fighting", "relaxation", "lore-research", "commission", "research-recipes", "research-drakkenheim-recipes"
   ]);
   for (const label of ["What it does", "Time", "Cost", "Checks", "Location and Session", "Outcome", "Complications"]) {
     assert.equal(projectTypeEntries().every(entry => entry.fields.some(field => field.label === label)), true);

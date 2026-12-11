@@ -33,7 +33,7 @@ import { registerXgeActivities } from "./activities/xge/register-xge.mjs";
 import { XGE_ROLL_TYPE, installXgeRollCards } from "./activities/xge/xge-roll-request.mjs";
 import { XgeProjectApp } from "./apps/xge-project-app.mjs";
 import { MarketplaceSourcingAdapter } from "./adapters/marketplace-sourcing-adapter.mjs";
-import { RESEARCH_ACTIVITY_ID, RecipeResearchService } from "./activities/research/research-activity.mjs";
+import { RESEARCH_ACTIVITY_ID, RECIPE_RESEARCH_ACTIVITY_ID, RecipeResearchService } from "./activities/research/research-activity.mjs";
 import { ResearchProjectApp } from "./apps/research-project-app.mjs";
 
 const repository = new ProjectRepository();
@@ -162,6 +162,16 @@ Hooks.once("ready", () => {
   void craftTime.baselineWhenReady();
   getCoreApi()?.ui?.documentation?.register(DOWNTIME_DOCUMENTATION);
   const coreLocations = () => getCoreLocations();
+  activities.register({
+    id: RECIPE_RESEARCH_ACTIVITY_ID,
+    isAvailable: () => research.isAvailable(RECIPE_RESEARCH_ACTIVITY_ID),
+    name: "Research Recipes", icon: "fa-solid fa-book-open",
+    description: "Spend one hour to learn one random recipe unknown to this character.",
+    launch: () => new ResearchProjectApp({ activityType: RECIPE_RESEARCH_ACTIVITY_ID }).render({ force: true }),
+    createProject: data => research.createProject({ ...data, activityType: RECIPE_RESEARCH_ACTIVITY_ID }, { idFactory: () => foundry.utils.randomID() }),
+    canProgress: (project, context) => research.canProgress(project, context),
+    onComplete: project => research.complete(project)
+  });
   activities.register({
     id: RESEARCH_ACTIVITY_ID,
     isAvailable: () => research.isAvailable(),

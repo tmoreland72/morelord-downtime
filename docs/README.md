@@ -3,7 +3,7 @@ title: Morelord Downtime Documentation
 description: Manage persistent Projects, downtime Sessions, training, commissions, and item sourcing.
 slug: morelord-downtime
 product: morelord-downtime
-version: 0.4.0
+version: 0.4.1
 foundry: 14
 order: 0
 ---
@@ -14,7 +14,7 @@ Downtime tracks long-running character Projects across GM-managed downtime Sessi
 
 ## Setup
 
-Requires Foundry VTT 14, D&D5e 5.3 or newer, and Morelord Core 0.9.7 or newer. Enable Core and Downtime in your world. Open **Morelord Downtime** from the timer icon in **Token Controls** on the scene controls. GMs and players both see it. Core provides the shared interface, website documentation links, character eligibility, Locations, and the currency totals used by the Xanathar activities.
+Requires Foundry VTT 14, D&D, and Morelord Core 0.10.0 or newer. Enable Core and Downtime in your world. Open **Morelord Downtime** from the timer icon in **Morelord Tools** on the scene controls. GMs and players both see it. Core provides the shared interface, website documentation links, character eligibility, Locations, and the currency totals used by the Xanathar activities.
 
 Optional integrations are Journeys 0.2.1+, Craftworks 0.4.3+, and Marketplace 0.9.2+. Journeys supplies travel-day advancement; Craftworks supplies crafting Projects; Marketplace supplies Source Item wishlist choices, currency handling, and offers. Missing integrations disable their related features without preventing the base module from loading.
 
@@ -113,6 +113,18 @@ Players see the Session's location, or **No Location**, and open the Session rea
 
 ## Activities
 
+### Research Recipes
+
+Hotfix update for Downtime 0.4.1 and Craftworks 0.6.1: this activity is included in the hotfix releases.
+
+In **New Project**, choose **Research Recipes**. Requires Morelord Craftworks and its GM-only, world-scoped **Discover Recipes Through Research** setting (on by default). **Researcher** selects an eligible character you control; it defaults to your assigned character when available, otherwise the first eligible character. The GM can choose any eligible character. **Start Research** creates a one-hour Project. It is disabled with a reason when research is unavailable or the character has no unknown recipes in enabled content and D&D5e Configure Sources.
+
+Enable **Research Recipes** under the Session's **Available Activities** and include the researcher as a participant. In Project Details, select the researcher under **Contributors**, leave **Hours** at 1, and choose **Allocate**. Half-hour allocations are also accepted; no discovery appears until one total hour has been allocated. Only the researcher's own time qualifies. No skill check, gold, ingredient, monster component, or Library is required.
+
+Completion teaches exactly one randomly selected unknown recipe to that character. Recipes already known globally, through character research, or through enabled tool-proficiency knowledge are excluded. The recipe remains hidden globally for other characters. **Recipe Research** in Project Details retains the result, and **View Recipe** opens that discovery in Craftworks. Reloading or retrying completion does not award another recipe. Start another Project and spend another hour for another unknown recipe. Disabling the setting or a source pauses eligibility without deleting saved Projects or discoveries.
+
+For example, allocating 0.5 hours twice teaches one recipe after the second allocation. A second completed one-hour Project teaches a different unknown recipe.
+
 ### Research Drakkenheim Recipes
 
 Choose a researcher and a monster component from their inventory or a party Group they belong to. Allocate one hour in a Session that allows **Research Drakkenheim Recipes**. The component must still be available; research does not consume it or request a skill check.
@@ -176,7 +188,7 @@ Project and Session details show history newest first, with timestamps and reada
 
 ## Troubleshooting
 
-- **Downtime is missing from Token Controls:** enable Morelord Core and Downtime, then reload the world. The timer icon appears below the native token tools.
+- **Downtime is not under Morelord Tools, or an open window does not update after crafting:** enable Morelord Core 0.10.0 or newer. That version registers the timer in Morelord Tools and refreshes an open Downtime window in place. A Core build without the tools registry leaves the same timer button on the Token controls.
 - **No available hours:** the GM must start a Session that includes the character and permits the activity.
 - **Request does not complete:** confirm a GM is connected and Core is enabled.
 - **Crafting or Source Item did not reduce available time:** start a Downtime Session that includes the character and enable that activity under **Available Activities**. **Advance Day** spends up to 8 hours for each participant in the active Session. Keep the primary GM connected for crafting checks. Time spent before the Session allowed the activity is not applied later. Cancelling a craft does not return time already recorded.
@@ -188,23 +200,3 @@ Project and Session details show history newest first, with timestamps and reada
 - **Project disappeared after cancellation:** enable **Show Completed**.
 
 Projects and Sessions are stored in the world. Back up world data before upgrading. Release preparation includes automated checks and live Foundry verification; the manifest's major-version declaration alone is not evidence that a specific build has been tested.
-
-
-## Selection and confirmation controls
-
-**Select Training** uses Core's shared picker. **Search** filters names and categories; **Category** narrows the list, and **All Categories** clears that category filter. Choosing an option applies it and closes the picker. Instructor eligibility and the available training list are unchanged.
-
-On a Source Item Project, the minus and plus buttons retain 250-gp investment steps and one-week time steps. Their disabled tooltips explain a reached minimum or maximum. **Begin Search** or **Save Search** explains which required **Owner**, **Wishlist Item**, **Location**, or **Sourcing Check** is missing.
-
-Cancellation, deletion, forced finalization, and **Advance Day** use Core confirmations. Closing a confirmation or choosing **No** leaves the pending action unconfirmed. These confirmations default to **No**.
-
-## Integration Health project review (version 0.4.0)
-
-Core's **Integration Health** names affected projects. **Open Project** opens the native project detail window for manual review. Missing recorded alternative outcomes and closed-project references appear as informational under **All findings**; duplicate UUID/pack references combine. Unavailable active dependencies require manual review. **Technical details** shows stored paths and identifiers. Projects offer no automatic **Fix It** deletion: restore missing content or review manually, preserving progress, invested resources, and outcomes. Scanning and opening the project do not save changes.
-
-
-<div id="party-overview"></div>
-
-## Party Overview
-
-Version 0.4.0 contributes permitted records to Core's **Party Overview**, opened with **Morelord Party Activity** under Token Controls. **Character** and **Module** narrow the view; Open actions return to this module's existing workflows. No separate persistent log is created. See the [Core Party Overview guide](https://morelordgaming.com/docs/morelord-core#party-overview) for procurement, visibility, and history limits. Available in version 0.4.0.

@@ -108,6 +108,15 @@ export function projectTypeEntries() {
       "Finished work waits at the Location until it is collected.",
       "None."
     ]),
+    entry("research-recipes", "Research Recipes", [
+      "Teaches one random recipe unknown to the selected character. Requires Morelord Craftworks with Discover Recipes Through Research enabled.",
+      "One hour, allocated in a Session that allows Research Recipes.",
+      "No gold or ingredients.",
+      "No check.",
+      "The Session must be active and include the researcher. Only the researcher's own time counts.",
+      "One recipe from enabled content and Configure Sources, learned by this character. View Recipe opens the saved discovery in Craftworks.",
+      "Start another project for another unknown recipe. Already known recipes are excluded."
+    ]),
     entry("research-drakkenheim-recipes", "Research Drakkenheim Recipes", [
       "Studies one monster component from the character's inventory, or from a party they belong to, and records matching recipes. This choice appears only while that content pack is available.",
       "One hour, allocated in a Session that allows Research Drakkenheim Recipes. The component is not consumed.",

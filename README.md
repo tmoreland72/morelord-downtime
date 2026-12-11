@@ -100,3 +100,10 @@ Per-version release notes live in `release-notes/RELEASE-NOTES-<version>.md` and
 ## Integration Health project review (next update)
 
 Core's **Integration Health** names affected projects. **Open Project** opens the native project detail window for manual review. Missing recorded alternative outcomes and closed-project references appear as informational under **All findings**; duplicate UUID/pack references combine. Unavailable active dependencies require manual review. **Technical details** shows stored paths and identifiers. Projects offer no automatic **Fix It** deletion: restore missing content or review manually, preserving progress, invested resources, and outcomes. Scanning and opening the project do not save changes.
+
+
+## Research Recipes
+
+New Project → Research Recipes uses the shared Researcher selector and Start Research form. Requires Craftworks with Discover Recipes Through Research enabled (world/GM-only, on by default). Allocate one total hour from the researcher in a Session that enables Research Recipes. Exactly one random unknown recipe from enabled sources becomes privately known to that character. No components, gold, check, or Library are required. Half-hour allocations accumulate; a saved completion cannot award a second recipe. Project Details retains View Recipe. Existing Research Drakkenheim Recipes still uses monster components and returns up to five global discoveries.
+
+GM API: `MorelordDowntime.research.createProject({ owner: { uuid, name }, activityType: 'research-recipes' })`. Omitting activityType retains the existing Drakkenheim API and componentUuid requirement. Players use the existing GM-authoritative allocation channel.

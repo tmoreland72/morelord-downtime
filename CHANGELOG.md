@@ -1,5 +1,14 @@
 # Morelord Downtime Changelog
 
+## 0.4.1
+
+### Recipe research hotfix
+
+- Add Research Recipes: one total Session hour teaches exactly one random unknown recipe to the researcher, without ingredients, gold, or a check.
+- Support half-hour allocations, save View Recipe results, and prevent duplicate discoveries on completion retries.
+- Reuse Craftworks character knowledge and Configure Sources; require Craftworks 0.6.1 with Discover Recipes Through Research enabled.
+- Preserve the existing Drakkenheim component activity and its saved Projects/results.
+
 ## 0.4.0
 
 ### Improvements

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RecipeResearchService, RESEARCH_ACTIVITY_ID } from "../scripts/activities/research/research-activity.mjs";
+import { RecipeResearchService, RESEARCH_ACTIVITY_ID, RECIPE_RESEARCH_ACTIVITY_ID } from "../scripts/activities/research/research-activity.mjs";
 import { CraftingMaterialService } from "../../morelord-craftworks/scripts/crafting/crafting-material-service.mjs";
 import { combinedCraftingInventory } from "../../morelord-craftworks/scripts/crafting/group-membership.mjs";
 import { ActivityRegistry } from "../scripts/domain/activity-registry.mjs";
@@ -10,6 +10,39 @@ import { SegmentService } from "../scripts/services/segment-service.mjs";
 
 const component = { uuid: "Actor.party.Item.bone", name: "Spine", img: "bone.webp", inventoryName: "Party" };
 const input = { owner: { uuid: "Actor.hero", name: "Hero" }, componentUuid: component.uuid };
+
+test("general recipe research takes one hour and saves exactly one character discovery", async () => {
+  let enabled = true, available = true, awards = 0, stored;
+  const service = new RecipeResearchService({ integration: () => ({
+    isRecipeResearchAvailable: () => enabled,
+    getUnknownRecipes: async () => available ? [{ id: 'one' }] : [],
+    researchOneRecipe: async (actorUuid, projectId) => { assert.equal(actorUuid, input.owner.uuid); assert.equal(projectId, 'single'); awards++; return { id: 'one', name: 'One' }; }
+  }) });
+  const registry = new ActivityRegistry();
+  registry.register({ id: RECIPE_RESEARCH_ACTIVITY_ID, createProject: value => value,
+    canProgress: (project, context) => service.canProgress(project, context), onComplete: project => service.complete(project) });
+  const repository = new ProjectRepository({ getState: async () => stored, setState: async value => { stored = structuredClone(value); } });
+  const projects = new ProjectService({ repository, activityRegistry: registry });
+  const segments = new SegmentService({ repository, activityRegistry: registry, idFactory: () => 'single-pool' });
+  const project = await projects.create(await service.createProject({ owner: input.owner, activityType: RECIPE_RESEARCH_ACTIVITY_ID }, { idFactory: () => 'single' }));
+  const pool = await segments.create({ name: 'Study', status: 'open', participants: [{ actorUuid: input.owner.uuid, availableHours: 2 }] });
+  const allocation = { projectId: project.id, segmentId: pool.id, participantActorUuids: [input.owner.uuid], hours: 0.5 };
+  enabled = false;
+  await assert.rejects(() => segments.allocate(allocation), /Enable Discover Recipes/);
+  enabled = true;
+  await assert.rejects(() => segments.allocate({ ...allocation, hours: 2 }), /remaining research time/);
+  await assert.rejects(() => segments.allocate({ ...allocation, participantActorUuids: [] }), /researcher/);
+  assert.equal((await segments.allocate(allocation)).project.metadata.research.outcome, null);
+  assert.equal(awards, 0);
+  const completed = (await segments.allocate(allocation)).project;
+  assert.equal(completed.status, 'completed');
+  assert.deepEqual(completed.metadata.research.outcome.recipes, [{ id: 'one', name: 'One' }]);
+  assert.deepEqual(await service.complete(completed), completed);
+  assert.equal(awards, 1);
+  await assert.rejects(() => segments.allocate(allocation), /not available for progress/);
+  available = false;
+  await assert.rejects(() => service.createProject({ owner: input.owner, activityType: RECIPE_RESEARCH_ACTIVITY_ID }), /no unknown recipes/);
+});
 
 test("one hour saves five unique matches; reopening or resolving again does not reroll", async () => {
   let available = true, calls = 0, stored, learned = [];
