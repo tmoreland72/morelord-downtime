@@ -2,7 +2,7 @@
 
 ## What Changed
 
-### Recipe research hotfix
+### Improvements
 
 - Add Research Recipes: one total Session hour teaches exactly one random unknown recipe to the researcher, without ingredients, gold, or a check.
 - Support half-hour allocations, save View Recipe results, and prevent duplicate discoveries on completion retries.
